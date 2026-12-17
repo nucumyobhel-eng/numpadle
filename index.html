@@ -4,148 +4,191 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nokia speedrun</title>
-<meta name="claude:search" content="A one-minute typing test played on an old candybar phone: endless random words appear on a green pixel LCD screen and players type as many as they can before time runs out, then see their words per minute and accuracy. Players can type with a normal keyboard or with multi-tap number keys like texting on a Nokia 3310. It works like popular typing speed tests such as Monkeytype, with a shared leaderboard for today and all time.">
+<meta name="claude:search" content="A minimalist one-minute typing test shown on a clean retro phone: random words appear on a green pixel LCD screen and players type as many as they can, with a normal keyboard or the phone's multi-tap number keys like texting on a Nokia 3310, pressing 0 for the next word. The result shows on the phone's screen with words per minute and accuracy, and scores can be saved to a shared today and all-time leaderboard. It looks and feels like Monkeytype on an old phone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=VT323&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&family=VT323&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0f1d33;--bg2:#16294a;--ink:#e8eef8;--mute:#9fb0cc;--lcd:#b4cf6a;--lcdd:#25330f;--acc:#ffd23f;--body:#2a3f63;--body2:#1d2d49}
+:root{color-scheme:dark;--bg:#25272a;--bg2:#2d3034;--sub:#94989e;--ink:#d6d4cc;--acc:#b4cf6a;--lcd:#b4cf6a;--lcdink:#25330f;--lcddim:#55672a;--body:#303337;--key:#373a3f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-button{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+body{margin:0;background:var(--bg);color:var(--sub);font:16px/1.5 "Roboto Mono",ui-monospace,monospace;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+.fade{transition:opacity .25s}
+body.typing .fade{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.wrap{max-width:560px;margin:0 auto;padding:20px 16px 36px;display:flex;flex-direction:column;align-items:center;gap:14px}
-@media(min-width:980px){.wrap{max-width:1000px;display:grid;grid-template-columns:400px minmax(0,1fr);column-gap:40px;row-gap:14px;justify-items:center;align-items:start}
-.wrap>h1{grid-column:1/-1}.wrap>*:not(h1):not(.lb){grid-column:1}.lb{grid-column:2;grid-row:2/span 4;margin-top:0}}
-h1{margin:0;font-weight:800;font-size:clamp(32px,7vw,44px);line-height:1.05;text-align:center}
-h1 b{color:var(--lcd)}
-.tip{margin:0;color:var(--mute);text-align:center;max-width:380px}
-.tip b{color:var(--ink)}
-.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;align-items:center}
-.bar button{border:2px solid #34507f;background:transparent;color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
-.bar button[aria-pressed=true]{background:var(--lcd);border-color:var(--lcd);color:var(--lcdd)}
-.best{color:var(--mute)}.best b{color:var(--acc)}
+header{width:100%;max-width:1000px;margin:0 auto;padding:24px 20px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:700;font-size:24px;letter-spacing:-.02em;cursor:pointer}
+.logo svg{flex:none}
+.logo span{color:var(--acc)}
+nav{display:flex;gap:18px;margin-left:auto}
+nav button{padding:8px 2px;min-height:44px;transition:color .15s}
+nav button:hover,nav button[aria-current=true]{color:var(--ink)}
 </style>
-<div class="wrap">
-  <h1>Nokia <b>speedrun</b></h1>
+<header>
+  <div class="logo" id="logo" title="Typing test">
+    <svg width="18" height="30" viewBox="0 0 18 30" aria-hidden="true"><rect x="1" y="1" width="16" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4.5" y="5" width="9" height="7" rx="1" fill="var(--acc)"/><g fill="currentColor"><circle cx="5.5" cy="17" r="1.2"/><circle cx="9" cy="17" r="1.2"/><circle cx="12.5" cy="17" r="1.2"/><circle cx="5.5" cy="21" r="1.2"/><circle cx="9" cy="21" r="1.2"/><circle cx="12.5" cy="21" r="1.2"/><circle cx="5.5" cy="25" r="1.2"/><circle cx="9" cy="25" r="1.2"/><circle cx="12.5" cy="25" r="1.2"/></g></svg>
+    nokia<span>speedrun</span>
+  </div>
+  <nav class="fade">
+    <button id="navTest" aria-current="true">test</button>
+    <button id="navLb" aria-current="false">leaderboard</button>
+    <button id="snd" aria-pressed="true">sound on</button>
+  </nav>
+</header>
 
 <style>
-.phone{position:relative;width:min(100%,370px);background:linear-gradient(160deg,#3a5583,var(--body) 40%,var(--body2));border-radius:120px 120px 70px 70px/90px 90px 60px 60px;padding:32px 24px 28px;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -6px 14px rgba(0,0,0,.35),0 24px 50px rgba(0,0,0,.45)}
-.ear{width:70px;height:8px;margin:0 auto 10px;border-radius:6px;background:#0d1626;box-shadow:inset 0 2px 3px #000}
-.brand{text-align:center;font:800 15px Archivo,sans-serif;letter-spacing:.3em;color:#c7d3e8;margin-bottom:10px;opacity:.85}
-.bezel{background:#101a2b;border-radius:18px 18px 26px 26px;padding:14px;box-shadow:inset 0 3px 8px #000}
-.lcd{position:relative;background:var(--lcd);color:var(--lcdd);border-radius:6px;padding:8px 10px;height:220px;font-family:VT323,monospace;overflow:hidden;box-shadow:inset 0 0 18px rgba(30,45,10,.45)}
-.lcd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.05) 0 1px,transparent 1px 3px);pointer-events:none}
-.tgt{font-size:22px;line-height:1.15;height:80px;overflow:hidden;border-bottom:2px dashed rgba(37,51,15,.5);padding-bottom:4px;word-break:break-word}
-.tgt .w{margin-right:.5em;white-space:nowrap}.tgt .now{background:rgba(37,51,15,.14);border-radius:3px}.tgt .x{background:var(--lcdd);color:var(--lcd)}.tgt .dim{opacity:.35}
-.tgt .ok{opacity:.35}.tgt .bad{background:var(--lcdd);color:var(--lcd)}.tgt .nx{text-decoration:underline}
-.out{font-size:30px;line-height:1.05;margin-top:6px;min-height:64px;word-break:break-word;white-space:pre-wrap}
-.out .pend{text-decoration:underline;text-underline-offset:3px}
-.cur{display:inline-block;width:3px;height:26px;background:var(--lcdd);vertical-align:-4px;animation:bl 1s steps(1) infinite}
+main{flex:1;width:100%;max-width:1000px;margin:0 auto;padding:0 20px;display:flex;flex-direction:column;justify-content:center}
+#test{padding:28px 0 20px;display:flex;flex-direction:column;align-items:center}
+#test[hidden],#lb[hidden]{display:none}
+.phone{width:min(100%,360px);background:var(--body);border-radius:46px 46px 40px 40px;padding:22px 20px 26px;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 18px 40px rgba(0,0,0,.35)}
+.ear{width:56px;height:5px;margin:0 auto 16px;border-radius:3px;background:var(--bg)}
+.bezel{background:#1d1f22;border-radius:14px;padding:10px}
+.lcd{position:relative;background:var(--lcd);color:var(--lcdink);border-radius:6px;padding:8px 12px 10px;font-family:VT323,monospace;overflow:hidden}
+.lcd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.045) 0 1px,transparent 1px 3px);pointer-events:none}
+.bar{display:flex;justify-content:space-between;align-items:baseline;font-size:22px;line-height:1.2;height:28px}
+#words{position:relative;color:var(--lcddim);font-size:27px;line-height:1.25;height:calc(1.25em * 3);overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-start;margin-top:2px;user-select:none;-webkit-user-select:none}
+.w{margin:0 .5em 0 0;white-space:nowrap}
+.w i{font-style:normal}
+.ok{color:var(--lcdink)}
+.no{background:var(--lcdink);color:var(--lcd)}
+.ex{background:var(--lcdink);color:var(--lcd);opacity:.75}
+.w.bad{text-decoration:underline var(--lcdink) 2px;text-underline-offset:4px}
+.pd{color:var(--lcdink);text-decoration:underline 2px;text-underline-offset:4px}
+.car{display:inline-block;width:2px;height:.95em;margin:0 -1px;background:var(--lcdink);vertical-align:-.12em;animation:bl 1s steps(1) infinite}
+body.typing .car{animation:none}
 @keyframes bl{50%{opacity:0}}
-.foot{position:absolute;left:10px;right:10px;bottom:6px;display:flex;justify-content:space-between;font-size:24px}
-.msg{position:absolute;inset:0;background:var(--lcd);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:24px;line-height:1.15;padding:10px;z-index:1}
-.msg big{font-size:52px;line-height:1;margin:2px 0}.msg small{font-size:20px}
-.msg[hidden]{display:none}
-.soft{display:grid;grid-template-columns:minmax(0,190px);justify-content:center;margin:16px 4px 12px}
-.soft button{border:0;color:#e6edf8;font-weight:800;font-size:15px;height:46px;border-radius:24px;background:linear-gradient(#4a6696,#2c4570);box-shadow:0 3px 0 #142238,inset 0 1px 0 rgba(255,255,255,.25)}
-.soft .navi{height:52px;border-radius:30px 30px 40px 40px;background:linear-gradient(#5d79a8,#334f7d)}
+.ov{position:absolute;inset:0;background:var(--lcd);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:24px;line-height:1.15;z-index:1;padding:8px}
+.ov[hidden]{display:none}
+.ov big{font-size:64px;line-height:.95}
+.ov .row{display:flex;gap:22px;font-size:22px}
+.brand{text-align:center;font-size:11px;letter-spacing:.35em;color:var(--sub);margin:14px 0 12px}
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px 12px}
-.k{border:0;height:54px;border-radius:22px 22px 26px 26px;background:linear-gradient(#d9e1ee,#a9b6cc);color:#14223a;box-shadow:0 3px 0 #556683,inset 0 1px 0 #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.k b{font-size:21px}.k small{font-size:11px;letter-spacing:.08em;margin-top:2px;color:#3a4a66}
-.soft button:active,.k:active,.k.dn{transform:translateY(2px);box-shadow:0 1px 0 #142238}
+.k{height:48px;border-radius:14px;background:var(--key);color:#b0b4ba;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:background .1s,color .1s,transform .05s}
+.k b{font-size:17px;color:var(--ink);font-weight:500}
+.k small{font-size:11px}
+.k:hover{background:#3e4147}
+.k:active,.k.dn{background:var(--acc);color:var(--bg);transform:translateY(1px)}
+.k:active b,.k.dn b{color:var(--bg)}
+.under{width:min(100%,360px);margin-top:20px;text-align:center}
+.restart{padding:10px 14px;font-size:20px;color:var(--sub);border-radius:8px;min-height:44px}
+.restart:hover{color:var(--ink)}
+.hint{margin-top:6px;font-size:13px}
+.hint b{color:var(--ink);font-weight:500;background:var(--bg2);padding:1px 6px;border-radius:4px}
+.touch{display:none}@media(hover:none) and (pointer:coarse){.kbd{display:none}.touch{display:block}}
+#save{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+#save[hidden]{display:none}
+.nl{flex:1 1 100%;font-size:14px}
+#name{flex:1 1 150px;font:16px "Roboto Mono",monospace;background:var(--bg2);color:var(--ink);border:0;border-radius:8px;padding:10px 14px;min-height:44px}
+#name::placeholder{color:#7f8389}
+#saveBtn{background:var(--bg2);color:var(--ink);border-radius:8px;padding:10px 16px;min-height:44px}
+#saveBtn:hover{background:var(--acc);color:var(--bg)}
+#saveBtn:disabled{opacity:.45;cursor:default;background:var(--bg2);color:var(--ink)}
+#saveMsg{flex:1 1 100%;font-size:14px;min-height:1.5em}
 </style>
-  <div class="phone" id="phone">
+<main>
+<section id="test" aria-label="Typing test">
+  <div class="phone">
     <div class="ear"></div>
-    <div class="brand">TAP·TAP</div>
     <div class="bezel">
-      <div class="lcd" aria-live="polite">
-        <div class="tgt" id="tgt"></div>
-        <div class="out" id="out"></div>
-        <div class="foot"><span id="clock">0.00</span><span id="prog"></span></div>
-        <div class="msg" id="msg"></div>
+      <div class="lcd">
+        <div class="bar"><span id="timer">60</span><span id="live"></span></div>
+        <div id="words" aria-live="off"></div>
+        <div class="ov" id="idle">start typing<br>to begin</div>
+        <div class="ov" id="res" hidden role="status" aria-live="polite">
+          <span>wpm</span><big id="rWpm">0</big>
+          <div class="row"><span>acc <b id="rAcc">0%</b></span><span>words <b id="rWords">0/0</b></span></div>
+          <span id="rPb"></span>
+        </div>
       </div>
     </div>
-    <div class="soft">
-      <button class="navi" id="bGo">Start</button>
-    </div>
-    <div class="pad" id="pad"></div>
+    <div class="brand">TAP·TAP</div>
+    <div class="pad" id="pad" aria-label="Phone keypad"></div>
   </div>
 
-  <p class="tip">Type as many words as you can in <b>1 minute</b>. Use your <b>keyboard</b>, or the <b>number keys</b> like an old phone (2 once = a, twice = b). Press <b>0</b> to go to the next word.</p>
-
-  <div class="bar">
-    <button id="snd" aria-pressed="true">Sound</button>
+  <div class="under">
+    <form id="save" hidden>
+      <label for="name" class="nl">save your score as</label>
+      <input id="name" maxlength="16" placeholder="e.g. chester" autocomplete="nickname" aria-describedby="saveMsg">
+      <button type="submit" id="saveBtn">save to leaderboard</button>
+      <span id="saveMsg" role="status" aria-live="polite"></span>
+    </form>
+    <button class="restart" id="restart" aria-label="Restart test" title="restart (esc)">↻</button>
+    <div class="hint fade kbd" id="hintKbd">type letters directly &nbsp;·&nbsp; <b>0</b> next word &nbsp;·&nbsp; number keys multi-tap &nbsp;·&nbsp; <b>esc</b> restart</div>
+    <div class="hint fade touch">tap a key twice for its second letter &nbsp;·&nbsp; <b>0</b> next word &nbsp;·&nbsp; <b>⌫</b> delete</div>
   </div>
-  <div class="best" id="best"></div>
+</section>
 
 <style>
-.lb{width:100%;background:var(--bg2);border-radius:16px;padding:18px;margin-top:6px}
-.lb h2{margin:0 0 12px;font-size:22px;font-weight:800;line-height:1.1}
-#save{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#0d1a2f;border:2px solid var(--lcd);border-radius:12px;padding:12px;margin-bottom:14px}
-#save[hidden]{display:none}
-#save label{flex:1 1 100%;font-weight:600}
-#name{flex:1 1 160px;font:16px Archivo,sans-serif;background:var(--bg);color:var(--ink);border:2px solid #34507f;border-radius:10px;padding:10px;min-height:44px}
-#save button{border:0;background:var(--lcd);color:var(--lcdd);font-weight:800;border-radius:10px;padding:10px 18px;min-height:44px}
-#saveMsg{flex:1 1 100%;color:var(--mute);font-size:14px;min-height:1em}
-.tabs{display:flex;gap:8px;margin-bottom:10px}
-.tabs button{border:2px solid #34507f;background:transparent;color:var(--ink);border-radius:999px;padding:6px 16px;min-height:40px;font-weight:600}
-.tabs button[aria-pressed=true]{background:var(--lcd);border-color:var(--lcd);color:var(--lcdd)}
-#board{list-style:none;margin:0;padding:0}
-#board li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto;gap:10px;align-items:baseline;padding:8px 2px;border-bottom:1px solid #2b4268}
-#board li .r{color:var(--mute);font-weight:800}
-#board li:nth-child(1) .r{color:var(--acc)}
-#board li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#board li .w{font-weight:800;color:var(--lcd)}
-#board li .a{color:var(--mute);font-size:14px}
-#board li.me{background:rgba(180,207,106,.1)}
-#board .empty{display:block;color:var(--mute);border:0}
+#lb{padding:40px 0 24px}
+.lbh{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 24px;margin-bottom:18px}
+.lbh h1{margin:0;font-size:28px;font-weight:500;color:var(--ink)}
+.tabs{display:flex;gap:16px}
+.tabs button{padding:6px 2px;min-height:40px}
+.tabs button[aria-pressed=true]{color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:400;font-size:13px;padding:6px 10px}
+td{padding:10px;color:var(--ink)}
+tbody tr:nth-child(odd){background:var(--bg2)}
+td:first-child,th:first-child{width:3em;color:var(--sub)}
+tbody tr:first-child td:first-child{color:var(--acc)}
+td.n{max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.d,th.d{color:var(--sub);text-align:right}
+tr.me td.n{color:var(--acc)}
+.empty{padding:24px 10px;color:var(--sub)!important}
+.retry{color:var(--acc);text-decoration:underline;text-underline-offset:3px;padding:8px 4px;min-height:44px}
+@media(max-width:520px){td.d,th.d{display:none}}
 </style>
-<section class="lb" aria-label="Leaderboard">
-  <h2>Leaderboard</h2>
-  <form id="save" hidden>
-    <label for="name">Save your score: <span id="saveWpm"></span></label>
-    <input id="name" maxlength="16" placeholder="Your name" autocomplete="nickname">
-    <button type="submit" id="saveBtn">Save</button>
-    <span id="saveMsg"></span>
-  </form>
-  <div class="tabs" id="tabs">
-    <button data-b="today" aria-pressed="true">Today</button>
-    <button data-b="all" aria-pressed="false">All time</button>
+<section id="lb" hidden aria-label="Leaderboard">
+  <div class="lbh">
+    <h1>leaderboard</h1>
+    <div class="tabs" id="tabs">
+      <button data-b="today" aria-pressed="true">today</button>
+      <button data-b="all" aria-pressed="false">all time</button>
+    </div>
   </div>
-  <ol id="board"><li class="empty">Loading…</li></ol>
+  <table>
+    <thead><tr><th>#</th><th>name</th><th>wpm</th><th>acc</th><th class="d">date</th></tr></thead>
+    <tbody id="board"><tr><td colspan="5" class="empty">loading…</td></tr></tbody>
+  </table>
 </section>
-</div>
+</main>
+
+<style>
+footer{width:100%;max-width:1000px;margin:0 auto;padding:20px;font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+<footer class="fade"><span id="best">no personal best yet</span><span>60 second test · english words</span></footer>
 
 <script>
 {
-const KEYS=[["1",".,?!1"],["2","abc2"],["3","def3"],["4","ghi4"],["5","jkl5"],["6","mno6"],["7","pqrs7"],["8","tuv8"],["9","wxyz9"],["*",""],["0"," "],["#",""]];
+const KEYS=[["1",".,?!"],["2","abc"],["3","def"],["4","ghi"],["5","jkl"],["6","mno"],["7","pqrs"],["8","tuv"],["9","wxyz"],["*",""],["0",""],["#",""]];
 const MAP=Object.fromEntries(KEYS);
-const LBL={"1":".,?!","0":"space","*":"delete","#":"next"};
+const SUB={"*":"delete","0":"next","#":"ok"};
 const WORDS="the be to of and a in that have it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us thing man find here many much where help through long little down big home last school still mean old keep tell world put hand high since small play turn start show part place case point week group number again never yes under name very letter fast phone text call snake friend game love family music happy night city water food money story park bus late soon ready nice cool fun meet".split(" ");
-const DUR=60000, WAIT=1000;
+const DUR=60000,WAIT=1000,API="/api/scores";
 const $=i=>document.getElementById(i);
-const lcd={tgt:$("tgt"),out:$("out"),clock:$("clock"),prog:$("prog"),msg:$("msg")};
 
-let S={sound:true,best:{}};
-try{const b=JSON.parse(localStorage.getItem("nokiaSpeedrunBest")||"{}");if(b&&typeof b==="object")S.best=b}catch(e){}
-let G=null,pend=null,raf=0,ac=null;
+let S={sound:true,best:null};
+try{const b=JSON.parse(localStorage.getItem("nokiaSpeedrunBest")||"{}");if(b&&b.timed60)S.best=b.timed60}catch(e){}
+let myName="";try{myName=localStorage.getItem("nokiaSpeedrunName")||""}catch(e){}
+let G=null,pend=null,raf=0,ac=null,view="test",lineStart=0;
 
 /* keypad */
-$("pad").innerHTML=KEYS.map(([k,c])=>`<button class="k" data-k="${k}" aria-label="Key ${k}"><b>${k==="*"?"✕":k==="#"?"›":k}</b><small>${LBL[k]??c.slice(0,-1).toUpperCase()}</small></button>`).join("");
-document.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();press(b.dataset.k)}));
-$("bGo").addEventListener("click",e=>{newTest();e.currentTarget.blur()});
+$("pad").innerHTML=KEYS.map(([k,c])=>`<button class="k" data-k="${k}" aria-label="Key ${k}"><b>${k==="*"?"⌫":k==="#"?"#":k}</b><small>${SUB[k]??c}</small></button>`).join("");
+$("pad").addEventListener("pointerdown",e=>{const b=e.target.closest(".k");if(!b)return;e.preventDefault();press(b.dataset.k)});
 
+/* keyboard */
 addEventListener("keydown",e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
-  if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;   // typing your name is not part of the test
-  if(e.key==="Escape"){e.preventDefault();newTest();return}
-  if(e.code==="Space"){e.preventDefault();return}            // space is not used: 0 goes to the next word
+  if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;
+  if(e.key==="Escape"){e.preventDefault();show("test");newTest();return}
+  if(view==="result"){if(e.key==="Enter"){e.preventDefault();show("test");newTest()}return}
+  if(view!=="test")return;
+  if(e.code==="Space"){e.preventDefault();return}              // space is not used; 0 = next word
   if(/^[a-zA-Z.,?!']$/.test(e.key)){e.preventDefault();typeChar(e.key.toLowerCase());return}
   let k=null;
   const np=/^Numpad([0-9])$/.exec(e.code);
@@ -162,48 +205,39 @@ addEventListener("keydown",e=>{
   press(k);
 });
 
-function beep(f=1350,d=.04){
+function beep(f=1350,d=.035){
   if(!S.sound)return;
-  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.value=.05;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.value=.035;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
 }
 
 /* test */
-function rnd(){return WORDS[Math.floor(Math.random()*WORDS.length)]}
+const rnd=()=>WORDS[Math.floor(Math.random()*WORDS.length)];
 function newTest(){
   cancelAnimationFrame(raf);clearPend();
-  G={words:Array.from({length:60},rnd),wi:0,text:"",t0:0,running:false,done:false,ok:0,bad:0,okChars:0,keys:0,goodKeys:0};
-  hideMsg();lcd.clock.textContent="1:00";lcd.prog.textContent="0 words";$("bGo").textContent="Restart";render();
+  G={words:Array.from({length:80},rnd),hist:[],wi:0,text:"",t0:0,running:false,done:false,ok:0,bad:0,okChars:0,keys:0,goodKeys:0,token:null};
+  lineStart=0;document.body.classList.remove("typing");
+  $("timer").textContent="60";$("live").textContent="";
+  render();
 }
-function ensureStarted(){
-  if(!G||G.done){newTest()}
-  if(!G.running){G.running=true;G.t0=performance.now();hideMsg();loop();getToken(G)}
+function begin(){
+  if(G.running)return;
+  G.running=true;G.t0=performance.now();document.body.classList.add("typing");loop();
+  fetch(API+"?start=1").then(r=>r.ok?r.json():null).then(j=>{if(j&&G)G.token=j.token}).catch(()=>{});
 }
 function loop(){
   if(!G||!G.running)return;
   const left=DUR-(performance.now()-G.t0);
   if(left<=0){finish();return}
-  const s=Math.ceil(left/1000);lcd.clock.textContent=`0:${String(s).padStart(2,"0")}`.replace("0:60","1:00");
+  $("timer").textContent=Math.ceil(left/1000);
   raf=requestAnimationFrame(loop);
 }
-
-function afterDone(){                          // any key restarts, but not keys still flying when time ran out
-  if(performance.now()-G.doneAt>1500)newTest();
-  return true;
-}
-function typeChar(ch){
-  if(G&&G.done)return afterDone();
-  ensureStarted();
-  beep(1350);
-  commit();
-  if(ch===" "){submit();return}
-  keyStat(ch);G.text+=ch;render();
-}
+function typeChar(ch){if(G.done)return;begin();beep();commit();keyStat(ch);G.text+=ch;render()}
 function press(k){
+  if(view!=="test"||G.done)return;
   beep(k==="*"?900:1350);
-  if(G&&G.done){afterDone();return}
-  if(k==="*"){if(!G||!G.running)return;if(pend)clearPend();else G.text=G.text.slice(0,-1);render();return}
-  if(k==="#"){if(G&&G.running){commit();render()}return}
-  ensureStarted();
+  if(k==="*"){if(!G.running)return;if(pend)clearPend();else G.text=G.text.slice(0,-1);render();return}
+  if(k==="#"){if(G.running){commit();render()}return}
+  begin();
   if(k==="0"){commit();submit();return}
   const chars=MAP[k];
   if(pend&&pend.k===k)pend.i=(pend.i+1)%chars.length;
@@ -211,105 +245,133 @@ function press(k){
   clearTimeout(pend.t);pend.t=setTimeout(()=>{commit();render()},WAIT);
   render();
 }
-function keyStat(ch){G.keys++;const w=G.words[G.wi];if(w[G.text.length]===ch)G.goodKeys++}
+function keyStat(ch){G.keys++;if(G.words[G.wi][G.text.length]===ch)G.goodKeys++}
 function commit(){if(!pend)return;clearTimeout(pend.t);const ch=MAP[pend.k][pend.i];pend=null;keyStat(ch);G.text+=ch}
 function clearPend(){if(pend)clearTimeout(pend.t);pend=null}
 function submit(){
-  if(!G.text){render();return}                 // ignore extra spaces
+  if(!G.text){render();return}
   const w=G.words[G.wi];
   if(G.text===w){G.ok++;G.okChars+=w.length+1}else G.bad++;
-  G.wi++;G.text="";
-  if(G.words.length-G.wi<30)G.words.push(...Array.from({length:30},rnd));
-  lcd.prog.textContent=`${G.ok} words`;
+  G.hist[G.wi]=G.text;G.wi++;G.text="";
+  if(G.words.length-G.wi<40)G.words.push(...Array.from({length:40},rnd));
+  $("live").textContent=`${G.ok} words`;
   render();
 }
 function finish(){
   commit();
   const w=G.words[G.wi];
-  if(G.text&&G.text===w.slice(0,G.text.length))G.okChars+=G.text.length;   // credit the correct part of the last word
-  G.running=false;G.done=true;G.doneAt=performance.now();cancelAnimationFrame(raf);clearPend();
-  lcd.clock.textContent="0:00";
-  const wpm=Math.round(G.okChars/5);
-  const acc=G.keys?Math.round(G.goodKeys/G.keys*100):0;
-  const prev=S.best.timed60,isBest=!prev||wpm>prev.wpm;
-  if(isBest&&wpm>0){S.best.timed60={wpm,acc,date:new Date().toLocaleDateString()};try{localStorage.setItem("nokiaSpeedrunBest",JSON.stringify(S.best))}catch(e){}}
-  showMsg(`TIME'S UP<big>${wpm} wpm</big>${acc}% accuracy<br>${G.ok} right · ${G.bad} wrong<br>${isBest&&wpm>0?"★ NEW BEST ★":prev?`best ${prev.wpm} wpm`:""}<br><small>any key = try again</small>`);
-  offerSave({wpm,acc,right:G.ok,wrong:G.bad,token:G.token});
-  [1500,1900,2400].forEach((f,i)=>setTimeout(()=>beep(f,.09),i*110));
-  renderBest();
+  if(G.text&&G.text===w.slice(0,G.text.length))G.okChars+=G.text.length;
+  G.running=false;G.done=true;cancelAnimationFrame(raf);clearPend();
+  document.body.classList.remove("typing");
+  const wpm=Math.round(G.okChars/5),acc=G.keys?Math.round(G.goodKeys/G.keys*100):0;
+  const isBest=wpm>0&&(!S.best||wpm>S.best.wpm),prev=S.best;
+  if(isBest){S.best={wpm,acc,date:new Date().toLocaleDateString()};try{const b=JSON.parse(localStorage.getItem("nokiaSpeedrunBest")||"{}");b.timed60=S.best;localStorage.setItem("nokiaSpeedrunBest",JSON.stringify(b))}catch(e){}}
+  $("rWpm").textContent=wpm;$("rAcc").textContent=acc+"%";
+  $("rWords").textContent=`${G.ok}/${G.ok+G.bad}`;
+  $("rPb").textContent=isBest?"★ new best ★":prev?`best ${prev.wpm} wpm`:"";
+  G.result={wpm,acc,right:G.ok,wrong:G.bad};
+  $("name").value=myName;
+  $("saveBtn").disabled=wpm<1;
+  $("saveMsg").textContent=wpm<1?"type at least one word right to save a score":"";
+  renderBest();show("result");
+  [1500,1900,2400].forEach((f,i)=>setTimeout(()=>beep(f,.07),i*100));
 }
 
-/* render */
-function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function render(){
-  if(!G)return;
-  const typed=G.text+(pend?MAP[pend.k][pend.i]:"");
-  const w=G.words[G.wi];
-  const curWord=[...w].map((ch,i)=>i<typed.length?(typed[i]===ch?`<span class="dim">${esc(ch)}</span>`:`<span class="x">${esc(ch)}</span>`):esc(ch)).join("")
-    +(typed.length>w.length?`<span class="x">${esc(typed.slice(w.length))}</span>`:"");
-  lcd.tgt.innerHTML=`<span class="w now">${curWord}</span>`+G.words.slice(G.wi+1,G.wi+12).map(x=>`<span class="w">${esc(x)}</span>`).join(" ");
-  const p=pend?esc(MAP[pend.k][pend.i]):"";
-  lcd.out.innerHTML=esc(G.text)+(p?`<span class="pend">${p}</span>`:"")+'<span class="cur"></span>';
+/* render the words: three lines, the current line stays on top or middle */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function wordHTML(i){
+  const w=G.words[i];
+  if(i<G.wi){                                    // finished word
+    const t=G.hist[i]||"";
+    const letters=[...w].map((c,j)=>`<i class="${j<t.length?(t[j]===c?"ok":"no"):""}">${esc(c)}</i>`).join("")+(t.length>w.length?`<i class="ex">${esc(t.slice(w.length))}</i>`:"");
+    return `<span class="w${t===w?"":" bad"}" data-i="${i}">${letters}</span>`;
+  }
+  if(i===G.wi){                                  // current word with cursor
+    const t=G.text,p=pend?MAP[pend.k][pend.i]:"",typed=t.length+(p?1:0);
+    const n=Math.max(w.length,typed),car='<span class="car"></span>';
+    let h="";
+    for(let j=0;j<n;j++){
+      if(j===typed)h+=car;
+      if(j<t.length)h+=j<w.length?`<i class="${t[j]===w[j]?"ok":"no"}">${esc(w[j])}</i>`:`<i class="ex">${esc(t[j])}</i>`;
+      else if(p&&j===t.length)h+=`<i class="pd">${esc(p)}</i>`;   // multi-tap letter still cycling
+      else h+=`<i>${esc(w[j])}</i>`;
+    }
+    if(typed>=n)h+=car;
+    return `<span class="w" data-i="${i}">${h}</span>`;
+  }
+  return `<span class="w" data-i="${i}">${esc(w)}</span>`;
 }
-function showMsg(h){lcd.msg.innerHTML=h;lcd.msg.hidden=false}
-function hideMsg(){lcd.msg.hidden=true}
-function renderBest(){const b=S.best.timed60;$("best").innerHTML=b?`Your best: <b>${b.wpm} wpm</b> · ${b.acc}% accuracy`:"No best score yet"}
+function render(){
+  const box=$("words");
+  const draw=()=>{let h="";for(let i=lineStart;i<Math.min(G.words.length,G.wi+45);i++)h+=wordHTML(i);box.innerHTML=h;$("idle").hidden=G.running||G.done};
+  draw();
+  const cur=box.querySelector(`[data-i="${G.wi}"]`);
+  if(!cur)return;
+  const lh=parseFloat(getComputedStyle(box).lineHeight)||40;
+  if(cur.offsetTop>lh*1.5){                      // current word reached line 3: drop the top line
+    const first=box.firstElementChild,top0=first.offsetTop;
+    for(const el of box.querySelectorAll(".w")){if(el.offsetTop>top0){lineStart=+el.dataset.i;break}}
+    draw();
+  }
+}
+
+/* views */
+function show(v){
+  view=v;
+  $("test").hidden=v==="lb";$("lb").hidden=v!=="lb";
+  $("res").hidden=v!=="result";$("save").hidden=v!=="result";
+  $("hintKbd").innerHTML=v==="result"?"<b>esc</b> or <b>enter</b> next test":"type letters directly &nbsp;·&nbsp; <b>0</b> next word &nbsp;·&nbsp; number keys multi-tap &nbsp;·&nbsp; <b>esc</b> restart";
+  $("navTest").setAttribute("aria-current",String(v!=="lb"));$("navLb").setAttribute("aria-current",String(v==="lb"));
+  if(v==="lb")loadBoard();
+  document.activeElement?.blur?.();
+}
+$("logo").addEventListener("click",()=>{show("test");newTest()});
+$("navTest").addEventListener("click",()=>{show("test");newTest()});
+$("navLb").addEventListener("click",()=>{if(G&&G.running)newTest();show("lb")});
+$("restart").addEventListener("click",()=>{show("test");newTest()});
+$("snd").addEventListener("click",()=>{S.sound=!S.sound;sndUI();snap()});
+function sndUI(){$("snd").textContent=S.sound?"sound on":"sound off";$("snd").setAttribute("aria-pressed",String(S.sound))}
+function renderBest(){$("best").textContent=S.best?`personal best ${S.best.wpm} wpm · ${S.best.acc}% acc`:"no personal best yet"}
 
 /* leaderboard */
-const API="/api/scores";
-let board="today",last=null,myName="";
-try{myName=localStorage.getItem("nokiaSpeedrunName")||""}catch(e){}
-$("name").value=myName;
-async function getToken(g){try{const r=await fetch(API+"?start=1");if(r.ok)g.token=(await r.json()).token}catch(e){}}
-function offerSave(res){
-  last=res;
-  if(!res.wpm){$("save").hidden=true;return}
-  $("saveWpm").textContent=`${res.wpm} wpm, ${res.acc}% accuracy`;
-  $("saveMsg").textContent=res.token?"":"Saving works on the website version of the game.";
-  $("saveBtn").disabled=!res.token;
-  $("save").hidden=false;
-}
+let board="today";
 $("save").addEventListener("submit",async e=>{
   e.preventDefault();
-  if(!last)return;
+  const r0=G&&G.result;if(!r0)return;
   const name=$("name").value.trim();
-  if(name.length<2){$("saveMsg").textContent="Name needs at least 2 letters.";return}
-  $("saveBtn").disabled=true;$("saveMsg").textContent="Saving…";
+  if(name.length<2){$("saveMsg").textContent="name needs at least 2 characters";return}
+  if(!G.token){$("saveMsg").textContent="saving only works on the website version";return}
+  $("saveBtn").disabled=true;$("saveMsg").textContent="saving…";
   try{
-    const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...last,name})});
+    const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...r0,name,token:G.token})});
     const j=await r.json();
-    if(!r.ok)throw new Error(j.error||"Could not save");
-    try{localStorage.setItem("nokiaSpeedrunName",name)}catch(e){}
-    myName=name;last=null;
-    $("saveMsg").textContent=j.improved?`Saved! You are #${j.rank} all time and #${j.rankToday} today.`:`Saved. Your best is still higher, rank #${j.rank} all time.`;
-    setTimeout(()=>{$("save").hidden=true},4000);
-    loadBoard();
-  }catch(err){$("saveMsg").textContent=err.message;$("saveBtn").disabled=false}
+    if(!r.ok)throw new Error(j.error||"could not save");
+    myName=name;try{localStorage.setItem("nokiaSpeedrunName",name)}catch(e){}
+    $("saveMsg").textContent=j.improved?`saved · #${j.rankToday} today · #${j.rank} all time`:`saved · your best is still higher (#${j.rank} all time)`;
+    G.result=null;
+  }catch(err){$("saveMsg").textContent=(err.message==="Failed to fetch"?"couldn't reach the leaderboard. your score is still here, try saving again.":String(err.message).toLowerCase());$("saveBtn").disabled=false}
 });
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;board=b.dataset.b;
-  document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));b.blur();loadBoard()});
+  document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));loadBoard()});
 async function loadBoard(){
   const el=$("board");
   try{
-    const r=await fetch(`${API}?board=${board}`);
-    const j=await r.json();
+    const r=await fetch(`${API}?board=${board}`);const j=await r.json();
     if(!r.ok)throw new Error(j.error);
-    if(!j.entries.length){el.innerHTML=`<li class="empty">${board==="today"?"No scores today yet. Be the first!":"No scores yet. Be the first!"}</li>`;return}
-    el.innerHTML=j.entries.map(x=>`<li class="${x.name.toLowerCase()===myName.toLowerCase()?"me":""}"><span class="r">${x.rank}</span><span class="n">${esc(String(x.name))}</span><span class="w">${Number(x.wpm)} wpm</span><span class="a">${Number(x.acc)}%</span></li>`).join("");
-  }catch(err){el.innerHTML=`<li class="empty">The leaderboard is available on the website version of the game.</li>`}
+    el.innerHTML=j.entries.length?j.entries.map(x=>`<tr class="${String(x.name).toLowerCase()===myName.toLowerCase()?"me":""}"><td>${Number(x.rank)}</td><td class="n">${esc(x.name)}</td><td>${Number(x.wpm)}</td><td>${Number(x.acc)}%</td><td class="d">${esc(x.date||"")}</td></tr>`).join("")
+      :`<tr><td colspan="5" class="empty">no scores ${board==="today"?"today":"yet"}. be the first.</td></tr>`;
+  }catch(err){
+    const preview=!/^https?:$/.test(location.protocol)||location.hostname.endsWith("claude.ai")||location.hostname.endsWith("claudeusercontent.com");
+    el.innerHTML=`<tr><td colspan="5" class="empty">${preview?"the leaderboard only works on the website version of the game.":`couldn't load scores right now. your own best is still saved on this device. <button class="retry" id="retry">try again</button>`}</td></tr>`;
+    $("retry")?.addEventListener("click",loadBoard);
+  }
 }
-loadBoard();setInterval(()=>{if(!G||!G.running)loadBoard()},30000);
 
-/* options */
-$("snd").addEventListener("click",e=>{S.sound=!S.sound;ui();snap();e.currentTarget.blur()});
-function ui(){$("snd").setAttribute("aria-pressed",String(S.sound));$("snd").textContent=S.sound?"Sound on":"Sound off";renderBest()}
 function snap(){window.claude?.hot?.snapshot?.(()=>({sound:S.sound}))}
-function boot(d){if(d&&typeof d.sound==="boolean")S.sound=d.sound;ui();newTest();
-  showMsg(`1 MINUTE TEST<br><br>start typing<br>to begin`);
-  snap()}
+function boot(d){if(matchMedia("(hover:none) and (pointer:coarse)").matches)$("idle").innerHTML="tap the keys<br>below to begin";if(d&&typeof d.sound==="boolean")S.sound=d.sound;sndUI();renderBest();newTest();snap()}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+addEventListener("resize",()=>{if(G&&view==="test")render()});
 }
 </script>
-
 </body>
 </html>

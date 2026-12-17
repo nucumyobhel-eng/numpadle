@@ -13,7 +13,7 @@ const TOP = 25;
 const TEST_MS = 60000;
 
 async function redis(cmds) {
-  if (!RURL || !RTOK) throw new Error("Leaderboard database is not connected yet");
+  if (!RURL || !RTOK) throw new Error("the leaderboard database isn't connected yet");
   const r = await fetch(RURL.replace(/\/$/, "") + "/pipeline", {
     method: "POST",
     headers: { Authorization: `Bearer ${RTOK}`, "Content-Type": "application/json" },
@@ -37,10 +37,10 @@ function makeToken() {
 }
 function checkToken(t) {
   const [ts, n, sig] = String(t || "").split(".");
-  if (!ts || !n || !sig || sign(ts + "." + n) !== sig) return "bad token";
+  if (!ts || !n || !sig || sign(ts + "." + n) !== sig) return "this score could not be checked. play a new test to save";
   const age = Date.now() - Number(ts);
-  if (age < TEST_MS - 2000) return "test not finished";
-  if (age > 15 * 60e3) return "token expired";
+  if (age < TEST_MS - 2000) return "a score can only be saved after the full minute";
+  if (age > 15 * 60e3) return "this result is over 15 minutes old. play a new test to save";
   return null;
 }
 
@@ -66,16 +66,16 @@ async function submit(body, ip) {
   const wpm = Math.round(Number(body.wpm));
   const acc = Math.round(Number(body.acc));
   const right = Math.round(Number(body.right)) || 0;
-  if (!name) return [400, { error: "Name must be 2 to 16 letters or numbers" }];
+  if (!name) return [400, { error: "use 2 to 16 letters or numbers for your name" }];
   if (!(wpm >= 1 && wpm <= 250)) return [400, { error: "Score out of range" }];
   if (!(acc >= 0 && acc <= 100)) return [400, { error: "Accuracy out of range" }];
   if (right < 1 || right > 300) return [400, { error: "Word count out of range" }];
   const bad = checkToken(body.token);
-  if (bad) return [400, { error: "Score rejected (" + bad + ")" }];
+  if (bad) return [400, { error: bad }];
 
   const rl = "rl:" + (ip || "x");
   const [hits] = await redis([["INCR", rl], ["EXPIRE", rl, 60]]);
-  if (hits > 6) return [429, { error: "Too many submissions, wait a minute" }];
+  if (hits > 6) return [429, { error: "too many saves from this connection. wait a minute and try again" }];
 
   const id = name.toLowerCase();
   const score = wpm + acc / 1000; // ties broken by accuracy
